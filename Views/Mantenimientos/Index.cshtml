@@ -1,0 +1,111 @@
+﻿@model MantenimientoIndexViewModel
+@{
+    ViewData["Title"] = "Mantenimientos";
+}
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Mantenimientos</h2>
+
+        <!-- Resumen por estado -->
+        <div class="row g-3 mb-4">
+            @foreach (var estado in Model.Estados)
+            {
+                var color = EstadosMantenimiento.Color(estado);
+                <div class="col-6 col-md">
+                    <div class="@($"card text-center border-{color}")">
+                        <div class="card-body py-2">
+                            <div class="fs-3 fw-bold">@Model.ConteoPorEstado[estado]</div>
+                            <small>@estado</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Búsqueda, filtro y botón nuevo -->
+        <form method="get" asp-action="Index" class="row g-2 mb-3">
+            <div class="col-md-5">
+                <input type="search" name="buscar" value="@Model.Buscar" class="form-control"
+                       placeholder="Buscar por placa, marca, modelo, servicio u observaciones...">
+            </div>
+            <div class="col-md-3">
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    @foreach (var e in Model.Estados)
+                    {
+                        <option value="@e" selected="@(e == Model.EstadoFiltro)">@e</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark"><i class="bi bi-search"></i> Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+                <a asp-action="Create" class="btn btn-accent ms-auto"><i class="bi bi-plus-circle-fill"></i> Nuevo</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Vehículo</th>
+                        <th>Servicio</th>
+                        <th>Fecha y hora</th>
+                        <th>Km</th>
+                        <th>Estado</th>
+                        <th>Observaciones</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Mantenimientos.Count == 0)
+                    {
+                        <tr><td colspan="8" class="text-center text-muted">No hay mantenimientos que coincidan.</td></tr>
+                    }
+                    @foreach (var m in Model.Mantenimientos)
+                    {
+                        <tr>
+                            <td>@m.Id</td>
+                            <td>@m.Placa<br><small class="text-muted">@m.Marca @m.Modelo</small></td>
+                            <td>@m.TipoNombre</td>
+                            <td>@m.Fecha.ToString("dd/MM/yyyy")<br><small class="text-muted">@m.Hora.ToString(@"hh\:mm")</small></td>
+                            <td>@m.Kilometraje</td>
+                            <td>
+                                <!-- Cambiar estado: se envía solo al elegir otra opción -->
+                                <form asp-action="CambiarEstado" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@m.Id">
+                                    <select name="estado" class="form-select form-select-sm select-estado select-estado-auto">
+                                        @foreach (var e in Model.Estados)
+                                        {
+                                            <option value="@e" selected="@(e == m.Estado)">@e</option>
+                                        }
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="text-truncate" style="max-width: 220px" title="@m.Observaciones">@m.Observaciones</td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary" title="Editar">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <!-- Eliminar: la confirmación la hace mantenimientos.js -->
+                                <form asp-action="Eliminar" method="post" class="d-inline form-eliminar"
+                                      data-descripcion="el mantenimiento N.º @m.Id (placa @m.Placa)">
+                                    <input type="hidden" name="id" value="@m.Id">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/mantenimientos.js" asp-append-version="true"></script>
+}

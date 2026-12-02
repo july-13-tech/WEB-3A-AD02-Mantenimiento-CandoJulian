@@ -1,0 +1,84 @@
+﻿@model MantenimientoFormViewModel
+@{
+    // Marca el campo en rojo si el servidor devolvió un error para él
+    string Inv(string campo) =>
+        ViewData.ModelState.TryGetValue(campo, out var entrada) && entrada.Errors.Count > 0 ? " is-invalid" : "";
+}
+
+<form asp-action="@(Model.EsEdicion ? "Edit" : "Create")"
+      asp-route-id="@(Model.EsEdicion ? (int?)Model.Id : null)"
+      method="post" id="formMantenimiento" class="card shadow-sm p-4" novalidate>
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <h5 class="mb-3"><i class="bi bi-car-front-fill text-accent"></i> Vehículo y servicio</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label asp-for="IdVehiculo" class="form-label">Vehículo (placa) *</label>
+            <select asp-for="IdVehiculo" asp-items="Model.Vehiculos" class="form-select@(Inv("IdVehiculo"))">
+                <option value="">Selecciona un vehículo</option>
+            </select>
+            <span asp-validation-for="IdVehiculo" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="IdTipoMantenimiento" class="form-label">Tipo de mantenimiento *</label>
+            <select asp-for="IdTipoMantenimiento" asp-items="Model.Tipos" class="form-select@(Inv("IdTipoMantenimiento"))">
+                <option value="">Selecciona un servicio</option>
+            </select>
+            <span asp-validation-for="IdTipoMantenimiento" class="invalid-feedback d-block"></span>
+        </div>
+    </div>
+
+    <h5 class="mb-3"><i class="bi bi-calendar-check-fill text-accent"></i> Fecha, hora y kilometraje</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label asp-for="Fecha" class="form-label">Fecha *</label>
+            <input asp-for="Fecha" type="date" class="form-control@(Inv("Fecha"))"
+                   min="@(Model.EsEdicion ? null : DateTime.Today.ToString("yyyy-MM-dd"))" />
+            <span asp-validation-for="Fecha" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Hora" class="form-label">Hora *</label>
+            <input asp-for="Hora" type="time" class="form-control@(Inv("Hora"))" />
+            <span asp-validation-for="Hora" class="invalid-feedback d-block"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Kilometraje" class="form-label">Kilometraje *</label>
+            <input asp-for="Kilometraje" type="number" min="0" max="999999" step="1" placeholder="45000"
+                   class="form-control@(Inv("Kilometraje"))" />
+            <span asp-validation-for="Kilometraje" class="invalid-feedback d-block"></span>
+        </div>
+    </div>
+
+    <h5 class="mb-3"><i class="bi bi-clipboard-check-fill text-accent"></i> Estado y observaciones</h5>
+    <div class="mb-3">
+        <span class="form-label d-block">Estado *</span>
+        @for (var i = 0; i < Model.Estados.Length; i++)
+        {
+            var estado = Model.Estados[i];
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="Estado" value="@estado" id="estado_@i" />
+                <label class="form-check-label" for="estado_@i">@estado</label>
+            </div>
+        }
+        <span asp-validation-for="Estado" class="invalid-feedback d-block"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Observaciones" class="form-label">Observaciones (opcional)</label>
+        <textarea asp-for="Observaciones" rows="3" maxlength="300"
+                  class="form-control@(Inv("Observaciones"))"
+                  placeholder="Describe el problema o lo que necesitas revisar..."></textarea>
+        <span asp-validation-for="Observaciones" class="invalid-feedback d-block"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-accent">
+            <i class="bi @(Model.EsEdicion ? "bi-save-fill" : "bi-send-fill")"></i>
+            @(Model.EsEdicion ? "Guardar cambios" : "Registrar mantenimiento")
+        </button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+</form>

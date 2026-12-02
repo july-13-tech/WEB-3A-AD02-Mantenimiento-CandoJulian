@@ -1,0 +1,119 @@
+﻿@model IEnumerable<TipoMantenimiento>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Mantenimiento automotriz";
+    var categorias = Model.Select(t => t.Categoria).Distinct().OrderBy(c => c).ToList();
+}
+
+<!-- Inicio -->
+<section id="inicio" aria-label="Servicios destacados">
+    <div id="carruselInicio" class="carousel slide carousel-fade hero-carousel" data-bs-ride="carousel" data-bs-interval="5500">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Diapositiva 1"></button>
+            <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="1" aria-label="Diapositiva 2"></button>
+            <button type="button" data-bs-target="#carruselInicio" data-bs-slide-to="2" aria-label="Diapositiva 3"></button>
+        </div>
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <div class="hero-slide hero-image-1" role="img" aria-label="Imagen del taller">
+                    <div class="container hero-copy">
+                        <p class="hero-eyebrow">Mundo Motriz JC</p>
+                        <h1>Tu vehículo, en buenas manos.</h1>
+                        <p>Mantenimiento preventivo y correctivo con atención confiable.</p>
+                        <a href="#servicios" class="btn btn-accent btn-lg">Conoce nuestros servicios</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide hero-image-2" role="img" aria-label="Imagen de mantenimiento automotriz">
+                    <div class="container hero-copy">
+                        <p class="hero-eyebrow">Cuidado preventivo</p>
+                        <h2>Mantenimiento a tiempo, viajes tranquilos.</h2>
+                        <p>Revisión de motor, frenos, suspensión y más.</p>
+                        <a asp-controller="Mantenimientos" asp-action="Create" class="btn btn-accent btn-lg">Agenda una revisión</a>
+                    </div>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <div class="hero-slide hero-image-3" role="img" aria-label="Imagen de técnicos automotrices">
+                    <div class="container hero-copy">
+                        <p class="hero-eyebrow">Diagnóstico especializado</p>
+                        <h2>Atención clara para cada necesidad.</h2>
+                        <p>Cuéntanos qué necesita tu auto y coordinamos tu visita.</p>
+                        <a asp-controller="Mantenimientos" asp-action="Create" class="btn btn-accent btn-lg">Registrar mantenimiento</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carruselInicio" data-bs-slide="prev" aria-label="Diapositiva anterior">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carruselInicio" data-bs-slide="next" aria-label="Diapositiva siguiente">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        </button>
+    </div>
+</section>
+
+<!-- Acerca de -->
+<section id="acerca" class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Acerca de nosotros</h2>
+        <div class="row align-items-center g-4">
+            <div class="col-md-6">
+                <p>
+                    Mundo Motriz JC es un taller mecánico con más de 15 años de experiencia
+                    cuidando vehículos de todas las marcas. Nuestro objetivo es que conduzcas con
+                    seguridad y confianza.
+                </p>
+                <p><strong>Misión:</strong> ofrecer un servicio honesto, rápido y de calidad.</p>
+                <p><strong>Visión:</strong> ser el taller de referencia de la región.</p>
+            </div>
+            <div class="col-md-6">
+                <div class="row text-center g-3">
+                    <div class="col-4"><div class="dato"><span class="numero" data-meta="15">0</span><small>Años de experiencia</small></div></div>
+                    <div class="col-4"><div class="dato"><span class="numero" data-meta="2500">0</span><small>Clientes atendidos</small></div></div>
+                    <div class="col-4"><div class="dato"><span class="numero" data-meta="12">0</span><small>Técnicos</small></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Catálogo de servicios (viene de la tabla TiposMantenimiento) -->
+<section id="servicios" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Catálogo de servicios</h2>
+
+        @if (!Model.Any())
+        {
+            <p class="text-center text-muted">No hay servicios registrados.</p>
+        }
+        else
+        {
+            <div class="text-center mb-4" id="filtros">
+                <button type="button" class="btn btn-outline-dark btn-sm btn-filtro me-2 mb-2 active" data-categoria="">Todos</button>
+                @foreach (var cat in categorias)
+                {
+                    <button type="button" class="btn btn-outline-dark btn-sm btn-filtro me-2 mb-2" data-categoria="@cat">@cat</button>
+                }
+            </div>
+
+            <div class="row g-4" id="catalogo">
+                @foreach (var t in Model)
+                {
+                    <div class="col-12 col-md-6 col-lg-3 item-servicio" data-categoria="@t.Categoria">
+                        <div class="card card-servicio h-100 shadow-sm text-center">
+                            <div class="card-body">
+                                <i class="bi @t.Icono icono"></i>
+                                <h5 class="card-title mt-2">@t.Nombre</h5>
+                                <span class="badge text-bg-secondary mb-2">@t.Categoria</span>
+                                <p class="card-text">@t.Descripcion</p>
+                                <span class="fw-bold">Desde $@(t.PrecioDesde.ToString("0.##", CultureInfo.InvariantCulture))</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
