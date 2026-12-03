@@ -1,0 +1,19 @@
+@model MantenimientoFormViewModel
+@{
+    ViewData["Title"] = "Nuevo mantenimiento";
+}
+
+<section class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Nuevo mantenimiento</h2>
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <partial name="_Formulario" model="Model" />
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/mantenimientos.js" asp-append-version="true"></script>
+}

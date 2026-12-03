@@ -54,6 +54,40 @@ namespace MundoMotrizJC.Services
             }
         }
 
+        public async Task<ResultadoOperacion> CrearConVehiculoAsync(Vehiculo vehiculo, Mantenimiento m)
+        {
+            Normalizar(m);
+            Normalizar(vehiculo);
+            if (string.IsNullOrEmpty(m.Estado)) m.Estado = EstadosMantenimiento.Pendiente;
+
+            var errores = ValidarVehiculo(vehiculo);
+            foreach (var error in await ValidarAsync(m, original: null, vehiculoNuevo: true))
+                errores[error.Key] = error.Value;
+
+            if (errores.Count > 0)
+                return ResultadoOperacion.FalloValidacion(errores);
+
+            try
+            {
+                var id = await _mantenimientos.InsertarConVehiculoAsync(vehiculo, m);
+                return ResultadoOperacion.Ok($"Vehículo {vehiculo.Placa} y mantenimiento N.º {id} registrados correctamente.", id);
+            }
+            catch (SqlException ex) when (ex.Number is 2601 or 2627)
+            {
+                _logger.LogWarning(ex, "La placa {Placa} ya está registrada.", vehiculo.Placa);
+                return ResultadoOperacion.FalloValidacion(new Dictionary<string, string>
+                {
+                    ["Placa"] = "Ya existe un vehículo registrado con esta placa."
+                });
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(ex, "Error de base de datos al registrar un vehículo y su mantenimiento.");
+                return ResultadoOperacion.Fallo(
+                    "No se pudo registrar el vehículo y su mantenimiento por un problema con la base de datos. Inténtalo nuevamente.");
+            }
+        }
+
         public async Task<ResultadoOperacion> ActualizarAsync(Mantenimiento m)
         {
             Normalizar(m);
@@ -119,18 +153,56 @@ namespace MundoMotrizJC.Services
             m.Observaciones = string.IsNullOrWhiteSpace(m.Observaciones) ? null : m.Observaciones.Trim();
         }
 
+        private static void Normalizar(Vehiculo vehiculo)
+        {
+            vehiculo.Placa = (vehiculo.Placa ?? string.Empty).Trim().ToUpperInvariant();
+            vehiculo.Marca = (vehiculo.Marca ?? string.Empty).Trim();
+            vehiculo.Modelo = (vehiculo.Modelo ?? string.Empty).Trim();
+        }
+
+        private static Dictionary<string, string> ValidarVehiculo(Vehiculo vehiculo)
+        {
+            var errores = new Dictionary<string, string>();
+            if (string.IsNullOrWhiteSpace(vehiculo.Marca))
+                errores["Marca"] = "Ingresa la marca del vehículo.";
+            else if (vehiculo.Marca.Length > 30)
+                errores["Marca"] = "La marca admite máximo 30 caracteres.";
+
+            if (string.IsNullOrWhiteSpace(vehiculo.Modelo))
+                errores["Modelo"] = "Ingresa el modelo del vehículo.";
+            else if (vehiculo.Modelo.Length > 30)
+                errores["Modelo"] = "El modelo admite máximo 30 caracteres.";
+
+            if (string.IsNullOrWhiteSpace(vehiculo.Placa))
+                errores["Placa"] = "Ingresa la placa del vehículo.";
+            else if (vehiculo.Placa.Length > 8)
+                errores["Placa"] = "La placa admite máximo 8 caracteres.";
+
+            if (vehiculo.Kilometraje < 0)
+                errores["KilometrajeVehiculo"] = "El kilometraje del vehículo no puede ser negativo.";
+            if (vehiculo.Anio is < 1980 or > 2100)
+                errores["Anio"] = "El año debe estar entre 1980 y 2100.";
+
+            return errores;
+        }
+
         // Devuelve campo -> mensaje. Vacío = datos válidos.
         // "original" es el registro guardado al editar: si no cambió la fecha u hora,
         // no se vuelven a exigir las reglas de agenda (se puede editar un registro antiguo).
-        private async Task<Dictionary<string, string>> ValidarAsync(Mantenimiento m, Mantenimiento? original)
+        private async Task<Dictionary<string, string>> ValidarAsync(
+            Mantenimiento m,
+            Mantenimiento? original,
+            bool vehiculoNuevo = false)
         {
             var errores = new Dictionary<string, string>();
 
-            // Vehículo: obligatorio y la clave foránea debe existir
-            if (m.IdVehiculo <= 0)
-                errores["IdVehiculo"] = "Selecciona un vehículo.";
-            else if (!await _vehiculos.ExisteAsync(m.IdVehiculo))
-                errores["IdVehiculo"] = "El vehículo seleccionado no existe.";
+            if (!vehiculoNuevo)
+            {
+                if (m.IdVehiculo <= 0)
+                    errores["IdVehiculo"] = "Selecciona un vehículo.";
+                else if (!await _vehiculos.ExisteAsync(m.IdVehiculo))
+                    errores["IdVehiculo"] = "El vehículo seleccionado no existe.";
+            }
 
             // Tipo de mantenimiento: obligatorio y la clave foránea debe existir
             if (m.IdTipoMantenimiento <= 0)

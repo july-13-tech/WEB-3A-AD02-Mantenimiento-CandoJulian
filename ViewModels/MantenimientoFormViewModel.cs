@@ -8,9 +8,31 @@ namespace MundoMotrizJC.ViewModels
     {
         public int Id { get; set; }
 
+        public bool RegistrarVehiculoNuevo { get; set; }
+
         [Required(ErrorMessage = "Selecciona un vehículo.")]
         [Display(Name = "Vehículo")]
         public int? IdVehiculo { get; set; }
+
+        [Required(ErrorMessage = "Ingresa la marca del vehículo.")]
+        [StringLength(30, ErrorMessage = "La marca admite máximo 30 caracteres.")]
+        public string? Marca { get; set; }
+
+        [Required(ErrorMessage = "Ingresa el modelo del vehículo.")]
+        [StringLength(30, ErrorMessage = "El modelo admite máximo 30 caracteres.")]
+        public string? Modelo { get; set; }
+
+        [Required(ErrorMessage = "Ingresa la placa del vehículo.")]
+        [StringLength(8, ErrorMessage = "La placa admite máximo 8 caracteres.")]
+        public string? Placa { get; set; }
+
+        [Required(ErrorMessage = "Ingresa el kilometraje actual del vehículo.")]
+        [Range(0, int.MaxValue, ErrorMessage = "El kilometraje del vehículo no puede ser negativo.")]
+        public int? KilometrajeVehiculo { get; set; }
+
+        [Required(ErrorMessage = "Ingresa el año del vehículo.")]
+        [Range(1980, 2100, ErrorMessage = "El año debe estar entre 1980 y 2100.")]
+        public int? Anio { get; set; }
 
         [Required(ErrorMessage = "Selecciona un tipo de mantenimiento.")]
         [Display(Name = "Tipo de mantenimiento")]
@@ -41,6 +63,15 @@ namespace MundoMotrizJC.ViewModels
         public string[] Estados => EstadosMantenimiento.Todos;
 
         public bool EsEdicion => Id > 0;
+
+        public Vehiculo CrearVehiculo() => new()
+        {
+            Marca = Marca?.Trim() ?? string.Empty,
+            Modelo = Modelo?.Trim() ?? string.Empty,
+            Placa = Placa?.Trim().ToUpperInvariant() ?? string.Empty,
+            Kilometraje = KilometrajeVehiculo ?? 0,
+            Anio = Anio ?? 0
+        };
 
         public Mantenimiento ToModel() => new()
         {

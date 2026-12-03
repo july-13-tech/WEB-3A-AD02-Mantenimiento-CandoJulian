@@ -12,6 +12,9 @@ namespace MundoMotrizJC.Repositories
         /// <summary>Inserta y devuelve el Id generado.</summary>
         Task<int> InsertarAsync(Mantenimiento mantenimiento);
 
+        /// <summary>Inserta un vehículo y su mantenimiento en una sola transacción.</summary>
+        Task<int> InsertarConVehiculoAsync(Vehiculo vehiculo, Mantenimiento mantenimiento);
+
         /// <summary>Devuelve false si el Id no existe.</summary>
         Task<bool> ActualizarAsync(Mantenimiento mantenimiento);
 

@@ -12,6 +12,7 @@ namespace MundoMotrizJC.Services
         Task<List<TipoMantenimiento>> ObtenerTiposAsync();
 
         Task<ResultadoOperacion> CrearAsync(Mantenimiento mantenimiento);
+        Task<ResultadoOperacion> CrearConVehiculoAsync(Vehiculo vehiculo, Mantenimiento mantenimiento);
         Task<ResultadoOperacion> ActualizarAsync(Mantenimiento mantenimiento);
         Task<ResultadoOperacion> CambiarEstadoAsync(int id, string estado);
         Task<ResultadoOperacion> EliminarAsync(int id);

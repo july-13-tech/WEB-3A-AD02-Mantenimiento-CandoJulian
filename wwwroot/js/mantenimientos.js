@@ -1,4 +1,28 @@
 ﻿document.addEventListener("DOMContentLoaded", () => {
+    const formularioMantenimiento = document.getElementById("formMantenimiento");
+    const modoVehiculo = document.querySelectorAll('input[name="RegistrarVehiculoNuevo"]');
+    const seleccionVehiculo = document.getElementById("seleccionVehiculoExistente");
+    const formularioVehiculoNuevo = document.getElementById("formularioVehiculoNuevo");
+    const campoVehiculoExistente = document.getElementById("IdVehiculo");
+
+    function actualizarModoVehiculo() {
+        if (!seleccionVehiculo || !formularioVehiculoNuevo || !campoVehiculoExistente) return;
+        const opcionSeleccionada = document.querySelector('input[name="RegistrarVehiculoNuevo"]:checked');
+        const registrarNuevo = opcionSeleccionada?.value.toLowerCase() === "true";
+        seleccionVehiculo.hidden = registrarNuevo;
+        formularioVehiculoNuevo.hidden = !registrarNuevo;
+        campoVehiculoExistente.disabled = registrarNuevo;
+        campoVehiculoExistente.required = !registrarNuevo;
+        formularioVehiculoNuevo.querySelectorAll("input").forEach(campo => {
+            campo.disabled = !registrarNuevo;
+            campo.required = registrarNuevo;
+        });
+    }
+
+    if (formularioMantenimiento && modoVehiculo.length > 0) {
+        modoVehiculo.forEach(opcion => opcion.addEventListener("change", actualizarModoVehiculo));
+        actualizarModoVehiculo();
+    }
 
     // Confirmar antes de eliminar (la eliminación real la hace el servidor)
     document.querySelectorAll(".form-eliminar").forEach(form => {

@@ -47,18 +47,43 @@ namespace MundoMotrizJC.Repositories
 
         public async Task<int> InsertarAsync(Mantenimiento m)
         {
-            const string sql = @"
-                INSERT INTO dbo.Mantenimientos
-                    (IdVehiculo, IdTipoMantenimiento, Fecha, Hora, Kilometraje, Estado, Observaciones)
+            using var conexion = CrearConexion();
+            await conexion.OpenAsync();
+            return await InsertarMantenimientoAsync(conexion, transaction: null, m);
+        }
+
+        public async Task<int> InsertarConVehiculoAsync(Vehiculo vehiculo, Mantenimiento m)
+        {
+            const string sqlVehiculo = @"
+                INSERT INTO dbo.Vehiculos (Placa, Marca, Modelo, Anio, Kilometraje)
                 OUTPUT INSERTED.Id
-                VALUES
-                    (@IdVehiculo, @IdTipo, @Fecha, @Hora, @Kilometraje, @Estado, @Observaciones)";
+                VALUES (@Placa, @Marca, @Modelo, @Anio, @Kilometraje)";
 
             using var conexion = CrearConexion();
-            using var comando = new SqlCommand(sql, conexion);
-            AgregarParametros(comando, m);
             await conexion.OpenAsync();
-            return (int)(await comando.ExecuteScalarAsync())!;
+            using var transaccion = (SqlTransaction)await conexion.BeginTransactionAsync();
+
+            try
+            {
+                using (var comandoVehiculo = new SqlCommand(sqlVehiculo, conexion, transaccion))
+                {
+                    comandoVehiculo.Parameters.Add("@Placa", SqlDbType.NVarChar, 8).Value = vehiculo.Placa;
+                    comandoVehiculo.Parameters.Add("@Marca", SqlDbType.NVarChar, 30).Value = vehiculo.Marca;
+                    comandoVehiculo.Parameters.Add("@Modelo", SqlDbType.NVarChar, 30).Value = vehiculo.Modelo;
+                    comandoVehiculo.Parameters.Add("@Anio", SqlDbType.Int).Value = vehiculo.Anio;
+                    comandoVehiculo.Parameters.Add("@Kilometraje", SqlDbType.Int).Value = vehiculo.Kilometraje;
+                    m.IdVehiculo = Convert.ToInt32(await comandoVehiculo.ExecuteScalarAsync());
+                }
+
+                var id = await InsertarMantenimientoAsync(conexion, transaccion, m);
+                await transaccion.CommitAsync();
+                return id;
+            }
+            catch
+            {
+                await transaccion.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<bool> ActualizarAsync(Mantenimiento m)
@@ -103,6 +128,23 @@ namespace MundoMotrizJC.Repositories
             comando.Parameters.AddWithValue("@Id", id);
             await conexion.OpenAsync();
             return await comando.ExecuteNonQueryAsync() > 0;
+        }
+
+        private static async Task<int> InsertarMantenimientoAsync(
+            SqlConnection conexion,
+            SqlTransaction? transaction,
+            Mantenimiento m)
+        {
+            const string sql = @"
+                INSERT INTO dbo.Mantenimientos
+                    (IdVehiculo, IdTipoMantenimiento, Fecha, Hora, Kilometraje, Estado, Observaciones)
+                OUTPUT INSERTED.Id
+                VALUES
+                    (@IdVehiculo, @IdTipo, @Fecha, @Hora, @Kilometraje, @Estado, @Observaciones)";
+
+            using var comando = new SqlCommand(sql, conexion, transaction);
+            AgregarParametros(comando, m);
+            return Convert.ToInt32(await comando.ExecuteScalarAsync());
         }
 
         // Parámetros con tipo explícito (Date, Time, NVarChar) para evitar conversiones raras.

@@ -14,7 +14,21 @@
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
     <h5 class="mb-3"><i class="bi bi-car-front-fill text-accent"></i> Vehículo y servicio</h5>
-    <div class="row g-3 mb-4">
+    @if (!Model.EsEdicion)
+    {
+        <div class="mb-3">
+            <span class="form-label d-block">Vehículo</span>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="RegistrarVehiculoNuevo" value="false" id="usarVehiculoExistente" />
+                <label class="form-check-label" for="usarVehiculoExistente">Seleccionar uno registrado</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" asp-for="RegistrarVehiculoNuevo" value="true" id="registrarVehiculoNuevo" />
+                <label class="form-check-label" for="registrarVehiculoNuevo">Registrar un vehículo nuevo</label>
+            </div>
+        </div>
+    }
+    <div id="seleccionVehiculoExistente" class="row g-3 mb-4" hidden="@(Model.RegistrarVehiculoNuevo && !Model.EsEdicion)">
         <div class="col-md-6">
             <label asp-for="IdVehiculo" class="form-label">Vehículo (placa) *</label>
             <select asp-for="IdVehiculo" asp-items="Model.Vehiculos" class="form-select@(Inv("IdVehiculo"))">
@@ -22,6 +36,38 @@
             </select>
             <span asp-validation-for="IdVehiculo" class="invalid-feedback d-block"></span>
         </div>
+    </div>
+    @if (!Model.EsEdicion)
+    {
+        <div id="formularioVehiculoNuevo" class="row g-3 mb-4" hidden="@(!Model.RegistrarVehiculoNuevo)">
+            <div class="col-md-6">
+                <label asp-for="Marca" class="form-label">Marca *</label>
+                <input asp-for="Marca" class="form-control@(Inv("Marca"))" maxlength="30" placeholder="Chery" />
+                <span asp-validation-for="Marca" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Modelo" class="form-label">Modelo *</label>
+                <input asp-for="Modelo" class="form-control@(Inv("Modelo"))" maxlength="30" placeholder="QQ5" />
+                <span asp-validation-for="Modelo" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Placa" class="form-label">Placa *</label>
+                <input asp-for="Placa" class="form-control text-uppercase@(Inv("Placa"))" maxlength="8" placeholder="ABC-1234" />
+                <span asp-validation-for="Placa" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="KilometrajeVehiculo" class="form-label">Kilometraje actual del vehículo *</label>
+                <input asp-for="KilometrajeVehiculo" type="number" min="0" class="form-control@(Inv("KilometrajeVehiculo"))" placeholder="45000" />
+                <span asp-validation-for="KilometrajeVehiculo" class="invalid-feedback d-block"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Anio" class="form-label">Año *</label>
+                <input asp-for="Anio" type="number" min="1980" max="2100" class="form-control@(Inv("Anio"))" />
+                <span asp-validation-for="Anio" class="invalid-feedback d-block"></span>
+            </div>
+        </div>
+    }
+    <div class="row g-3 mb-4">
         <div class="col-md-6">
             <label asp-for="IdTipoMantenimiento" class="form-label">Tipo de mantenimiento *</label>
             <select asp-for="IdTipoMantenimiento" asp-items="Model.Tipos" class="form-select@(Inv("IdTipoMantenimiento"))">
@@ -45,7 +91,7 @@
             <span asp-validation-for="Hora" class="invalid-feedback d-block"></span>
         </div>
         <div class="col-md-4">
-            <label asp-for="Kilometraje" class="form-label">Kilometraje *</label>
+            <label asp-for="Kilometraje" class="form-label">Kilometraje del mantenimiento *</label>
             <input asp-for="Kilometraje" type="number" min="0" max="999999" step="1" placeholder="45000"
                    class="form-control@(Inv("Kilometraje"))" />
             <span asp-validation-for="Kilometraje" class="invalid-feedback d-block"></span>

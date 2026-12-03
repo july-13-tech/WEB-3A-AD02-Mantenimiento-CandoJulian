@@ -57,9 +57,13 @@ namespace MundoMotrizJC.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(MantenimientoFormViewModel vm)
         {
+            LimpiarValidacionModoVehiculo(vm);
+
             if (ModelState.IsValid)
             {
-                var resultado = await _servicio.CrearAsync(vm.ToModel());
+                var resultado = vm.RegistrarVehiculoNuevo
+                    ? await _servicio.CrearConVehiculoAsync(vm.CrearVehiculo(), vm.ToModel())
+                    : await _servicio.CrearAsync(vm.ToModel());
                 if (resultado.Exito)
                 {
                     TempData["Exito"] = resultado.Mensaje;
@@ -91,6 +95,7 @@ namespace MundoMotrizJC.Controllers
         public async Task<IActionResult> Edit(int id, MantenimientoFormViewModel vm)
         {
             if (id != vm.Id) return BadRequest();
+            LimpiarValidacionModoVehiculo(vm);
 
             if (ModelState.IsValid)
             {
@@ -126,6 +131,21 @@ namespace MundoMotrizJC.Controllers
         }
 
        
+        private void LimpiarValidacionModoVehiculo(MantenimientoFormViewModel vm)
+        {
+            if (vm.RegistrarVehiculoNuevo && !vm.EsEdicion)
+            {
+                ModelState.Remove(nameof(vm.IdVehiculo));
+                return;
+            }
+
+            ModelState.Remove(nameof(vm.Marca));
+            ModelState.Remove(nameof(vm.Modelo));
+            ModelState.Remove(nameof(vm.Placa));
+            ModelState.Remove(nameof(vm.KilometrajeVehiculo));
+            ModelState.Remove(nameof(vm.Anio));
+        }
+
         private async Task CargarCatalogosAsync(MantenimientoFormViewModel vm)
         {
             var vehiculos = await _servicio.ObtenerVehiculosAsync();
