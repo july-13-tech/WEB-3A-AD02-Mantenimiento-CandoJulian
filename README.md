@@ -41,8 +41,3 @@ Aplicación ASP.NET Core MVC para registrar y administrar mantenimientos automot
 7. Cancela y luego confirma la eliminación para comprobar ambos resultados.
 8. Reinicia la aplicación y verifica que los datos persisten en SQL Server.
 
-## Registro de asistencia de IA y recursos
-
-- Asistencia: GitHub Copilot en Visual Studio. Solicitud: contrastar el proyecto con `AD02_CRUD_Mantenimientos.pdf`, reparar la vista de creación, comprobar los combobox y añadir el registro conjunto de vehículo y mantenimiento.
-- Ajustes y verificación: los catálogos se obtienen desde SQL Server; se añadió el alta transaccional de vehículo y mantenimiento, validación de datos y de placas duplicadas. `dotnet build` compiló con 0 advertencias y 0 errores; se probó el alta en la aplicación y se retiró el registro temporal de prueba.
-- Recurso de la actividad: `AD02_CRUD_Mantenimientos.pdf`, proporcionado para este deber. No se consultaron recursos externos adicionales para esta revisión.
